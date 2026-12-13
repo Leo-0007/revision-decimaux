@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Décimaux 8P">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f6f8b%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2716%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27%3E0,5%3C/text%3E%3C/svg%3E">
+<title>Nombres décimaux (8P) – révision</title>
+<style>
+:root{--ink:#1f2430;--mut:#5d6575;--line:#d9dde5;--bg:#f7f6f2;--card:#fff;--acc:#1f6f8b;--ok:#2e7d4f;--ko:#b23b3b;--warn:#a46a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:16px 20px}
+header h1{margin:0;font-size:1.35rem}
+header p{margin:4px 0 0;color:var(--mut);font-size:.92rem}
+main{max-width:900px;margin:0 auto;padding:16px}
+nav.levels{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+nav.levels button{flex:1 1 150px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit}
+nav.levels button .n{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+nav.levels button .t{font-weight:600;display:block}
+nav.levels button .s{font-size:.8rem;color:var(--mut)}
+nav.levels button.done{border-color:var(--ok)}
+nav.levels button.done .s{color:var(--ok)}
+nav.levels button.locked{opacity:.55}
+nav.levels button.cur{outline:2px solid var(--acc)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+h2{font-size:1.15rem;margin:0 0 8px}
+h3{font-size:1rem;margin:16px 0 6px}
+.mut{color:var(--mut)}
+.small{font-size:.88rem}
+button.b{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;margin:4px 6px 4px 0}
+button.b.sec{background:#fff;color:var(--acc)}
+button.b:disabled{opacity:.45;cursor:default}
+.bar{height:8px;background:#e8ebf0;border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.diagwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:700px){.diagwrap{grid-template-columns:1fr}}
+svg.dg{width:100%;height:auto;background:#fcfcfa;border:1px solid var(--line);border-radius:10px}
+svg.dg .num circle{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+svg.dg .num text{font:bold 12px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+svg.dg .lead{stroke:#444;stroke-width:1;fill:none}
+svg.dg .num.ok circle{fill:#dff1e6;stroke:var(--ok)}
+svg.dg .num.ko circle{fill:#f7e0e0;stroke:var(--ko)}
+ol.ans{padding-left:0;list-style:none;margin:0}
+ol.ans li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
+ol.ans li .k{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+ol.ans li .body{flex:1}
+ol.ans input,ol.ans select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.res{font-size:.88rem;margin-top:3px}
+.res.ok{color:var(--ok)}.res.ko{color:var(--ko)}
+.img{color:var(--mut);font-size:.86rem;font-style:italic}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.q .opts label{display:block;padding:5px 8px;margin:3px 0;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.q .opts label.ok{border-color:var(--ok);background:#eef8f2}
+.q .opts label.ko{border-color:var(--ko);background:#fbeeee}
+.pill{display:inline-block;font-size:.78rem;border-radius:12px;padding:1px 8px;background:#eef1f6;color:var(--mut);margin-left:6px}
+.pill.ok{background:#e3f3ea;color:var(--ok)}
+table.plan{border-collapse:collapse;width:100%;font-size:.92rem}
+table.plan td,table.plan th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.order button{font:inherit;margin:4px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.order .picked{min-height:40px;border:1px dashed var(--line);border-radius:8px;padding:6px;margin:6px 0}
+.timer{font-weight:700;font-variant-numeric:tabular-nums}
+.note{border-left:3px solid var(--warn);padding:6px 10px;background:#fff8ea;font-size:.9rem;margin:8px 0}
+.chk{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fafbfd}.chk b{display:block;margin-bottom:4px}.chk button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 10px;margin:3px 4px 3px 0;cursor:pointer}.chk button.ok{border-color:var(--ok);color:var(--ok);background:#eef8f2}.chk .go{border-color:var(--acc);background:var(--acc);color:#fff}
+footer{max-width:900px;margin:0 auto;padding:10px 16px 40px;color:var(--mut);font-size:.82rem}
+@media print{
+  header,nav.levels,.noprint,button{display:none!important}
+  body{background:#fff}
+  section.card{border:none;break-inside:avoid;page-break-inside:avoid}
+  .printpage{page-break-after:always}
+}
+pre.col{font:600 1.05rem/1.35 ui-monospace,Consolas,monospace;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 14px;display:inline-block;margin:6px 0}
+input.ans{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:9em}
+.enonce{font-size:1.08rem}
+.sticky{position:sticky;top:0;background:#fff;padding:6px 0;z-index:2;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nombres décimaux (8P) : révision</h1>
+  <p>Calcul mental, additions, soustractions, multiplications, problèmes. Sans calculatrice. Niveaux 4 et 5 réussis = tu es prêt.</p>
+</header>
+<main>
+  <nav class="levels" id="levels"></nav>
+  <div id="view"></div>
+</main>
+<footer class="noprint">
+  Ta progression est enregistrée sur cet appareil seulement (rien n'est envoyé). Pour changer d'appareil :
+  <button class="b sec" id="exp">Exporter ma progression</button>
+  <button class="b sec" id="imp">Importer</button>
+  <button class="b sec" id="prt">Imprimer les règles</button>
+  <button class="b sec" id="prev">Aperçu de tout (sans valider)</button>
+</footer>
+<script>/* Révision « nombres décimaux 8P » : 5 niveaux, exercices générés, calcul exact en millièmes (entiers). */
+const COURSE={title:'Nombres décimaux (8P)',short:'Décimaux 8P',slug:'decimaux-8p',key:'rev_decimaux_8p_v1',contact:'lionel.ndombele@gmail.com',url:location.href.split('#')[0]};
+
+/* ---------- Nombres exacts : on travaille en millièmes entiers ---------- */
+const K=1000;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function decOf(v){v=Math.abs(v);return v%1000===0?0:v%100===0?1:v%10===0?2:3}
+function F(v,minDec=0){const neg=v<0;v=Math.abs(v);const i=Math.floor(v/K);let f=String(v%K).padStart(3,'0').replace(/0+$/,'');while(f.length<minDec)f+='0';
+ const is=String(i).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');return (neg?'−':'')+is+(f?','+f:'')}
+const CHF=v=>F(v,2)+' CHF';
+function fixed(v,dec){const i=Math.floor(v/K);let f=String(v%K).padStart(3,'0').slice(0,dec);return dec?i+','+f:String(i)}
+function mul(a,b){const p=a*b;if(p%K!==0)throw new Error('produit inexact');return p/K}
+/* nombre au hasard entre min et max avec exactement dec chiffres après la virgule (le dernier n'est pas 0) */
+function num(min,max,dec){let v;do{v=R(min*10**dec,max*10**dec)*10**(3-dec)}while(dec>0&&(v/10**(3-dec))%10===0);return v}
+/* lecture de la réponse : virgule ou point, espaces, apostrophes et unités ignorés */
+function toT(str){let s=String(str).trim().replace(/\s*(CHF|fr\.?|francs?)\s*$/i,'').replace(/[.,]\s*[-–—]+$/,'').replace(/[^\d,.]/g,'').replace(',','.');if(!/^\d+(\.\d+)?$/.test(s))return null;let [i,f='']=s.split('.');
+ if(f.length>3){if(/[1-9]/.test(f.slice(3)))return null;f=f.slice(0,3)}return parseInt(i,10)*K+parseInt((f+'000').slice(0,3),10)}
+const same=(input,a)=>toT(input)===a;
+
+/* calcul posé (aligné sur la virgule) */
+function colHtml(nums,op,res,minDec=0){const dec=Math.max(...nums.map(decOf),decOf(res),minDec);
+ const L=nums.map((v,i)=>(i===0?'  ':op+' ')+fixed(v,dec));const r='= '+fixed(res,dec);const w=Math.max(...L.map(x=>x.length),r.length);
+ return '<pre class="col">'+L.map(x=>x.padStart(w)).join('\n')+'\n'+'─'.repeat(w)+'\n'+r.padStart(w)+'</pre>'}
+function mulSteps(a,b,res){const sa=F(a).replace(/ /g,''),sb=F(b).replace(/ /g,'');const da=(sa.split(',')[1]||'').length,db=(sb.split(',')[1]||'').length;
+ const ia=parseInt(sa.replace(',',''),10),ib=parseInt(sb.replace(',',''),10);
+ const est=v=>v>=10*K?Math.round(v/(10*K))*10*K:v>=K?Math.round(v/K)*K:Math.max(100,Math.round(v/100)*100),ea=est(a),eb=est(b);
+ return [`Je calcule sans les virgules : ${F(ia*K)} × ${F(ib*K)} = ${F(ia*ib*K)}`,`Chiffres après la virgule : ${da} + ${db} = ${da+db}`,`Je place la virgule : <b>${F(res)}</b>`+(da+db>decOf(res)?` (les zéros à la fin peuvent s'enlever)`:''),
+  `Ordre de grandeur : environ ${F(ea)} × ${F(eb)} = ${F(mul(ea,eb))}, et mon résultat ${F(res)} en est proche.`]}
+
+/* ---------- Générateurs ---------- */
+const MENTAL=[
+ ()=>{const x=num(1,9,1),y=num(1,9,1);return{q:`${F(x)} + ${F(y)}`,a:x+y,tip:'Unités avec unités, dixièmes avec dixièmes.'}},
+ ()=>{const x=num(1,9,1);return{q:`10 − ${F(x)}`,a:10*K-x,tip:`Pense au complément : ${F(x)} + ? = 10.`}},
+ ()=>{const d=R(1,9),n=R(2,9);return{q:`0,${d} × ${n}`,a:d*100*n,tip:`${d} × ${n} = ${d*n}, puis 1 chiffre après la virgule.`}},
+ ()=>{const p=pick([[250,750],[500,500],[200,800],[400,600],[750,250]]),x=R(1,9)*K+p[0],y=R(0,5)*K+p[1];return{q:`${F(x)} + ${F(y)}`,a:x+y,tip:`Les décimales vont ensemble : 0,${String(p[0]/10).replace(/0$/,'')} + 0,${String(p[1]/10).replace(/0$/,'')} = 1.`}},
+ ()=>{const x=num(1,99,1);return{q:`${F(x)} × 10`,a:x*10,tip:'× 10 : la virgule avance d\'un rang.'}},
+ ()=>{const ta=R(0,7),a=R(4,9)*K+ta*100,b=R(1,Math.floor(a/K)-2)*K+R(ta+1,9)*100;return{q:`${F(a)} − ${F(b)}`,a:a-b,tip:'Tu peux compter en avant depuis le plus petit nombre.'}},
+ ()=>{const x=R(1,9),y=R(1,9);return{q:`0,${x} × 0,${y}`,a:mul(x*100,y*100),tip:`${x} × ${y} = ${x*y}, puis 1 + 1 = 2 chiffres après la virgule.`}},
+ ()=>{const n=R(2,20)*K,s=pick([250,750,500,50,150]);return{q:`${F(n)} − ${F(s)}`,a:n-s,tip:`Écris ${F(n)} comme ${fixed(n,decOf(s))}.`}},
+ ()=>{const x=K+R(1,9)*100,n=R(2,5);return{q:`${F(x)} × ${n}`,a:x*n,tip:`${n} fois 1, plus ${n} fois 0,${(x-K)/100}.`}},
+ ()=>{const x=num(1,9,2),f=pick([100,100,1000]);return{q:`${F(x)} × ${F(f*K)}`,a:x*f,tip:`× ${F(f*K)} : la virgule avance de ${String(f).length-1} rangs (on ajoute des zéros si besoin).`}}];
+const ADD=[
+ ()=>[num(100,999,1),num(10,99,2)],
+ ()=>[num(1000,1999,1),num(100,999,2)],
+ ()=>[num(10,20,3),num(1,9,1),num(100,199,2)],
+ ()=>{let c;do{c=R(11,99)}while(c%10===0);return[c*10,num(10,99,1),num(1,9,3)]}];
+const SUB=[
+ ()=>{const a=num(200,999,1);return[a,num(100,Math.floor(a/K)-1,2)]},
+ ()=>{const b=pick([100,500,1000]);return[b*K,num(10,b-1,2)]},
+ ()=>[num(50,99,2),num(10,49,1)],
+ ()=>[num(20,99,1),num(1,9,3)]];
+const MULT=[
+ ()=>[num(10,99,1),R(3,9)*K],
+ ()=>[num(1,9,2),R(11,15)*K],
+ ()=>[num(10,30,1),num(1,4,1)],
+ ()=>[num(1,9,2),num(1,9,1)],
+ ()=>{let c;do{c=R(11,99)}while(c%10===0);return[c*10,R(1,9)*100]},
+ ()=>[num(100,199,1),num(1,5,1)]];
+function genCalc(kind,i){
+ if(kind==='add'){const n=(i===undefined?pick(ADD):ADD[i])();const a=n.reduce((s,x)=>s+x,0);
+  return{q:n.map(F).join(' + '),parts:[{label:'Résultat',a,pts:2}],steps:['J\'aligne les virgules et je complète avec des zéros.',colHtml(n,'+',a),`Résultat : <b>${F(a)}</b>`]}}
+ if(kind==='sub'){const n=(i===undefined?pick(SUB):SUB[i])();const a=n[0]-n[1];
+  return{q:F(n[0])+' − '+F(n[1]),parts:[{label:'Résultat',a,pts:2}],steps:['J\'aligne les virgules et j\'ajoute les zéros qui manquent (en haut ou en bas) pour avoir autant de chiffres après la virgule.',colHtml(n,'−',a),`Résultat : <b>${F(a)}</b>`]}}
+ if(kind==='mul'){const n=(i===undefined?pick(MULT):MULT[i])();const a=mul(n[0],n[1]);
+  return{q:F(n[0])+' × '+F(n[1]),parts:[{label:'Résultat',a,pts:2}],steps:mulSteps(n[0],n[1],a)}}}
+const NOMS=[['Léa','elle'],['Tom','il'],['Marc','il'],['Nina','elle'],['Yanis','il'],['Sara','elle'],['Noah','il'],['Inès','elle'],['Luca','il'],['Emma','elle']];
+const liste=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0];
+const PROBS=[
+ ()=>{const who=pick(NOMS),its=[...['un cahier','un stylo','un classeur','une gomme','une règle','un livre','des feutres']].sort(()=>Math.random()-.5).slice(0,3);
+  const p=its.map(()=>R(21,198)*50),t=p.reduce((s,x)=>s+x,0),bil=t<20*K?20*K:50*K;
+  return{q:`${who[0]} achète ${liste(its.map((x,i)=>x+' à '+CHF(p[i])))}. a) Combien paie-t-${who[1]} ? b) ${who[1]==='il'?'Il':'Elle'} donne un billet de ${bil/K} CHF. Combien lui rend-on ?`,
+   parts:[{label:'a) Prix total (CHF)',a:t,pts:2,dec:2},{label:'b) Rendu (CHF)',a:bil-t,pts:2,dec:2}],
+   steps:[`a) ${p.map(x=>F(x,2)).join(' + ')} = <b>${CHF(t)}</b>`,colHtml(p,'+',t,2),`b) ${bil/K} − ${F(t,2)} = <b>${CHF(bil-t)}</b>`,colHtml([bil,t],'−',bil-t,2),`Phrase : « On lui rend ${CHF(bil-t)}. »`]}},
+ ()=>{const who=pick(NOMS),fr=pick(['de pommes','de poires','de tomates','de carottes']),p=R(15,60)*100,kg=pick([1500,2500,3500,500]),t=mul(p,kg);
+  return{q:`Un kilo ${fr} coûte ${CHF(p)}. ${who[0]} en achète ${F(kg)} kg. Combien paie-t-${who[1]} ?`,parts:[{label:'Prix (CHF)',a:t,pts:2,dec:2}],
+   steps:[`${F(p,2)} × ${F(kg)} = <b>${CHF(t)}</b>`,...mulSteps(p,kg,t).slice(0,3),`Phrase : « ${who[0]} paie ${CHF(t)}. »`]}},
+ ()=>{const L=R(13,20)*K,a=num(2,5,2),b=num(2,5,1),r=L-a-b;
+  return{q:`Une corde mesure ${F(L)} m. On en coupe un morceau de ${F(a)} m, puis un autre de ${F(b)} m. Quelle longueur de corde reste-t-il ?`,parts:[{label:'Reste (m)',a:r,pts:3}],
+   steps:[`On retire les deux morceaux : ${F(L)} − ${F(a)} − ${F(b)}`,colHtml([L,a],'−',L-a),colHtml([L-a,b],'−',r),`Phrase : « Il reste <b>${F(r)} m</b> de corde. »`]}},
+ ()=>{const who=pick(NOMS),lap=pick([1250,1500,750,1200,800,2250]),n=R(4,8),d=lap*n,tg=(Math.floor(d/K)+R(1,3))*K;
+  return{q:`${who[0]} court ${n} tours d'une piste de ${F(lap)} km. a) Quelle distance a-t-${who[1]} parcourue ? b) Combien de km lui manque-t-il pour atteindre ${F(tg)} km ?`,
+   parts:[{label:'a) Distance (km)',a:d,pts:1.5},{label:'b) Il manque (km)',a:tg-d,pts:1.5}],
+   steps:[`a) ${n} × ${F(lap)} = <b>${F(d)} km</b>`,`b) ${F(tg)} − ${F(d)} = <b>${F(tg-d)} km</b>`,colHtml([tg,d],'−',tg-d)]}},
+ ()=>{const n=R(18,28),tk=pick([4500,3500,5500,2800,7500,6200]),t=tk*n,bud=(Math.floor(t/(50*K))+1)*50*K;
+  return{q:`Une classe de ${n} élèves va au musée. Le billet coûte ${CHF(tk)} par élève. a) Quel est le prix total ? b) La classe dispose de ${bud/K} CHF. Combien restera-t-il ?`,
+   parts:[{label:'a) Prix total (CHF)',a:t,pts:1.5,dec:2},{label:'b) Reste (CHF)',a:bud-t,pts:1.5,dec:2}],
+   steps:[`a) ${n} × ${F(tk,2)} = <b>${CHF(t)}</b>`,...mulSteps(tk,n*K,t).slice(0,3),`b) ${bud/K} − ${F(t,2)} = <b>${CHF(bud-t)}</b>`]}}];
+const MISS=[
+ ()=>{const a=num(1,9,1),b=R(Math.floor(a/K)+2,20)*K;return{q:`${F(a)} + … = ${F(b)}`,a:b-a,steps:[`Opération inverse : ${F(b)} − ${F(a)} = <b>${F(b-a)}</b>`,`Vérification : ${F(a)} + ${F(b-a)} = ${F(b)}`]}},
+ ()=>{const a=num(1,5,2),b=num(1,9,1),x=a+b;return{q:`… − ${F(a)} = ${F(b)}`,a:x,steps:[`Opération inverse : ${F(b)} + ${F(a)} = <b>${F(x)}</b>`,`Vérification : ${F(x)} − ${F(a)} = ${F(b)}`]}},
+ ()=>{const x=num(1,9,1),n=R(2,6),b=x*n;return{q:`… × ${n} = ${F(b)}`,a:x,steps:[`Opération inverse : ${F(b)} : ${n} = <b>${F(x)}</b>`,`Vérification : ${F(x)} × ${n} = ${F(b)}`]}}];
+function genMiss(i){const m=(i===undefined?pick(MISS):MISS[i])();return{q:m.q,parts:[{label:'Nombre manquant',a:m.a,pts:1}],steps:m.steps}}
+function genProb(i){return (i===undefined?pick(PROBS):PROBS[i])()}
+
+/* ---------- Niveau 1 : règles (QCM vérifiés) ---------- */
+const FICHE=[
+ {h:'Règle 1 : aligner les virgules',pts:['En colonnes, les virgules sont les unes sous les autres.','Unités sous les unités, dixièmes sous les dixièmes, centièmes sous les centièmes.','La virgule du résultat descend au même endroit.']},
+ {h:'Règle 2 : compléter avec des zéros',pts:['Ajouter un zéro à la fin de la partie décimale ne change pas le nombre : 8,9 = 8,90 = 8,900.','Pour 1 000 − 367,82, on écrit 1 000,00 − 367,82.','Pour 70,3 − 8,764, on écrit 70,300 − 8,764.']},
+ {h:'Règle 3 : multiplier',pts:['On calcule d\'abord sans les virgules : 6,08 × 4,7 → 608 × 47 = 28 576.','On compte les chiffres après la virgule dans les deux nombres : 2 + 1 = 3.','On en met autant dans le résultat : 28,576.','Piège : 0,6 × 0,5 = 0,30 = 0,3 (et pas 3).']},
+ {h:'Règle 4 : × 10, × 100, × 1 000',pts:['× 10 : la virgule avance d\'un rang vers la droite (7,3 × 10 = 73).','× 100 : deux rangs (4,56 × 100 = 456).','× 1 000 : trois rangs ; on ajoute des zéros si besoin (2,5 × 1 000 = 2 500).']},
+ {h:'Vérifier avec l\'ordre de grandeur',pts:['Avant de rendre, j\'arrondis : 47,6 × 8, c\'est environ 50 × 8 = 400.','Si mon résultat est 3 808 ou 38,08, la virgule est mal placée : la bonne réponse est 380,8.']},
+ {h:'Problèmes et nombre manquant',pts:['Je lis toute la question : souvent il y a un a) puis un b) qui utilise le résultat du a).','J\'écris le calcul, puis une phrase-réponse avec l\'unité (CHF, m, km).','Nombre manquant : j\'utilise l\'opération inverse (… × 4 = 9,2 → 9,2 : 4 = 2,3).']}];
+const Q1=[
+ ['Pour additionner 12,5 et 3,47 en colonnes, je dois d\'abord…',['aligner les virgules','aligner les derniers chiffres à droite','aligner les premiers chiffres à gauche','enlever les virgules'],'On aligne toujours les virgules : unités sous unités, dixièmes sous dixièmes.'],
+ ['Avant de poser 1 000 − 367,82, j\'écris 1 000 comme…',['1 000,00','1,000','100,0','0,1000'],'On ajoute deux zéros après la virgule pour avoir autant de chiffres que 367,82.'],
+ ['Combien de chiffres après la virgule dans le résultat de 6,08 × 4,7 ?',['3','2','1','4'],'2 chiffres (6,08) + 1 chiffre (4,7) = 3 chiffres : 28,576.'],
+ ['0,6 × 0,5 = ?',['0,3','3','0,03','30'],'6 × 5 = 30, avec 2 chiffres après la virgule : 0,30 = 0,3.'],
+ ['7,3 × 10 = ?',['73','7,30','70,3','730'],'× 10 : la virgule avance d\'un rang.'],
+ ['4,56 × 100 = ?',['456','45,6','4,5600','4 560'],'× 100 : la virgule avance de deux rangs.'],
+ ['Quel nombre est le plus grand ?',['0,8','0,75','0,799','0,08'],'0,8 = 0,800 : c\'est plus que 0,799 et 0,750.'],
+ ['2,25 + 0,75 = ?',['3','2,100','2,95','3,25'],'0,25 + 0,75 = 1, et 2 + 1 = 3.'],
+ ['47,6 × 8 vaut environ…',['400','40','4 000','4'],'50 × 8 = 400. Le résultat exact est 380,8.'],
+ ['Pour trouver le nombre manquant dans … × 4 = 9,2, je calcule…',['9,2 : 4','9,2 × 4','9,2 − 4','9,2 + 4'],'Opération inverse de × 4 : on divise par 4 (2,3).'],
+ ['12 − 0,25 = ?',['11,75','11,25','12,25','11,85'],'12 = 12,00 ; 12,00 − 0,25 = 11,75.'],
+ ['Pour 3,25 × 12, je calcule 325 × 12 = 3 900. Le résultat est…',['39','390','3,9','3 900'],'2 chiffres après la virgule : 39,00 = 39.']];
+
+/* ---------- État ---------- */
+const KEY=COURSE.key;let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+function initS(){S.q1=S.q1||[];S.ment=S.ment||[];S.calc=S.calc||{add:[],sub:[],mul:[]};S.prob=S.prob||[];S.miss=S.miss||[];S.exam=S.exam||[];S.days=S.days||[1,2,3,4,5];S.moment=S.moment||'soir';S.hour=S.hour||'18:00';S.mins=S.mins||20;S.cards=S.cards||{}}
+initS();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');let timerId=null;
+function examDays(){if(!S.examDate)return null;return Math.round((new Date(S.examDate+'T12:00')-new Date(today()+'T12:00'))/864e5)}
+function express(){const d=examDays();return d!==null&&d>=0&&d<=1}
+const pct=(s,t)=>s>=Math.ceil(t*0.8);
+const okN=a=>a.filter(x=>x.ok).length;
+const EXAM_PASS=45;
+function lv(){const r={};r[1]=S.q1.some(x=>pct(x.s,x.t));r[2]=r[1]&&S.ment.some(x=>x.err<=1);
+ r[3]=r[2]&&['add','sub','mul'].every(k=>okN(S.calc[k])>=2);r[4]=r[3]&&okN(S.prob)>=3&&okN(S.miss)>=3;r[5]=r[4]&&S.exam.some(x=>x.s>=EXAM_PASS);return r}
+const LEVELS=[{n:1,t:'Les règles',rule:'lire la fiche + 10/12 au quiz'},{n:2,t:'Calcul mental',rule:'10 calculs, au plus 1 erreur'},{n:3,t:'Calculs posés',rule:'additions, soustractions, multiplications : 2 fois juste chacune'},
+ {n:4,t:'Problèmes et nombre manquant',rule:'3 problèmes justes + 3 nombres manquants justes'},{n:5,t:'Prêt pour le contrôle',rule:`examen blanc : ${EXAM_PASS}/56 en 45 min`}];
+let cur=0,refreshChk=null;
+const V=()=>document.getElementById('view');
+function renderNav(){if(refreshChk)setTimeout(refreshChk,0);const r=lv(),el=document.getElementById('levels');el.innerHTML='';
+ const h=document.createElement('button');h.innerHTML=`<span class="n">Départ</span><span class="t">Accueil et plan</span><span class="s">${S.setupDone?'date, agenda, méthode':'à régler d\'abord'}</span>`;if(cur===0)h.classList.add('cur');h.onclick=()=>{cur=0;render()};el.appendChild(h);
+ const c=document.createElement('button');const due=S.setupDone?deck().filter(x=>isDue(x.id)).length:0;c.innerHTML=`<span class="n">Cartes</span><span class="t">Cartes flash</span><span class="s">${S.setupDone?due+' à revoir aujourd\'hui':'après la date du contrôle'}</span>`;if(!S.setupDone)c.classList.add('locked');if(cur==='c')c.classList.add('cur');c.onclick=()=>{if(!S.setupDone)return;cur='c';render()};el.appendChild(c);
+ LEVELS.forEach(L=>{const b=document.createElement('button');const open=S.setupDone&&(L.n===1||r[L.n-1]||S.preview||express());
+  b.innerHTML=`<span class="n">Niveau ${L.n}</span><span class="t">${L.t}</span><span class="s">${r[L.n]?'Validé':!S.setupDone?'Indique d\'abord la date du contrôle':open?L.rule:'Se débloque après le niveau '+(L.n-1)}</span>`;
+  if(r[L.n])b.classList.add('done');if(!open)b.classList.add('locked');if(cur===L.n)b.classList.add('cur');b.onclick=()=>{if(!open)return;cur=L.n;render()};el.appendChild(b)})}
+function render(){clearInterval(timerId);refreshChk=null;if(!S.setupDone)cur=0;renderNav();({0:home,c:cards,1:lvl1,2:lvl2,3:lvl3,4:lvl4,5:lvl5})[cur]();
+ if(cur>=1&&cur<=4){const sec=V().querySelector('section.card');const div=document.createElement('div');div.className='chk';div.id='chkbox';sec.insertBefore(div,sec.children[2]||null);const L=cur;refreshChk=()=>chkLevel(L);chkLevel(L)}window.scrollTo(0,0)}
+function chkLevel(L){const el=document.getElementById('chkbox');if(!el)return;let items=[];
+ if(L===1)items=[['Quiz des règles (10/12)',lv()[1],()=>document.getElementById('qz').scrollIntoView({behavior:'smooth'})]];
+ if(L===2)items=[['Série de calcul mental (au plus 1 erreur)',S.ment.some(x=>x.err<=1),()=>render()]];
+ if(L===3)items=[['add','Additions'],['sub','Soustractions'],['mul','Multiplications']].map(([k,t])=>[t+' ('+Math.min(okN(S.calc[k]),2)+'/2)',okN(S.calc[k])>=2,()=>{c3=k;ex3=null;render()}]);
+ if(L===4)items=[['Problèmes ('+Math.min(okN(S.prob),3)+'/3)',okN(S.prob)>=3,()=>{t4='prob';ex4=null;render()}],['Nombre manquant ('+Math.min(okN(S.miss),3)+'/3)',okN(S.miss)>=3,()=>{t4='miss';ex4=null;render()}]];
+ const left=items.filter(x=>!x[1]).length;el.innerHTML='<b>Pour valider ce niveau : '+(left?left+' étape(s) restante(s)':'tout est fait ✓ Le niveau suivant est ouvert.')+'</b>';
+ items.forEach(([t,ok,go])=>{const b=document.createElement('button');b.className=ok?'ok':'';b.textContent=(ok?'✓ ':'○ ')+t;b.onclick=go;el.appendChild(b)});
+ const nx=items.find(x=>!x[1]);const b=document.createElement('button');b.className='go';
+ if(nx){b.textContent='Aller à la suivante →';b.onclick=nx[2]}else if(L<5){b.textContent='Passer au niveau '+(L+1)+' →';b.onclick=()=>{cur=L+1;render()}}else return;el.appendChild(b)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- Quiz ---------- */
+function quizBlock(bank,key,passMsg,onDone){
+ const items=shuffle(bank.map(q=>({q:q[0],ex:q[2]||'',opts:shuffle(q[1].map((o,j)=>({o,ok:j===0})))})));const wrap=document.createElement('div');
+ items.forEach((it,n)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div><b>${n+1}.</b> ${esc(it.q)}</div><div class="opts">${it.opts.map((o,j)=>`<label><input type="radio" name="${key}${n}" value="${j}"> ${esc(o.o)}</label>`).join('')}</div><div class="res ex" hidden></div>`;wrap.appendChild(d)});
+ const btn=document.createElement('button');btn.className='b';btn.textContent='Corriger';const out=document.createElement('p');
+ btn.onclick=()=>{let s=0;items.forEach((it,n)=>{const labs=wrap.querySelectorAll(`input[name="${key}${n}"]`);labs.forEach((inp,j)=>{const L=inp.parentElement;L.classList.remove('ok','ko');if(it.opts[j].ok)L.classList.add('ok');else if(inp.checked)L.classList.add('ko')});const c=[...labs].findIndex(x=>x.checked);const good=c>=0&&it.opts[c].ok;if(good)s++;const ex=wrap.querySelectorAll('.ex')[n];if(!good&&it.ex){ex.hidden=false;ex.textContent=it.ex}});
+  out.innerHTML=`<b>Score : ${s}/${items.length}.</b> ${passMsg(s,items.length)}`;btn.disabled=true;onDone(s,items.length);renderNav();
+  const again=document.createElement('button');again.className='b sec';again.textContent='Recommencer';again.onclick=()=>render();out.appendChild(document.createElement('br'));out.appendChild(again)};
+ wrap.appendChild(btn);wrap.appendChild(out);return wrap}
+
+/* ---------- Exercice avec cases réponse ---------- */
+const inp=(id)=>`<input inputmode="decimal" autocomplete="off" id="${id}" class="ans">`;
+function exHtml(ex,pre){return `<p class="enonce">${esc(ex.q)}</p>${ex.parts.map((p,i)=>`<p><label>${esc(p.label)} : ${inp(pre+i)}</label> <span class="res" id="${pre}r${i}"></span></p>`).join('')}<div id="${pre}sol"></div>`}
+function checkEx(ex,pre,showSol=true){let pts=0,all=true;ex.parts.forEach((p,i)=>{const v=document.getElementById(pre+i).value,ok=same(v,p.a);const r=document.getElementById(pre+'r'+i);r.className='res '+(ok?'ok':'ko');r.textContent=ok?'Juste':'Réponse : '+F(p.a,p.dec||0);if(ok)pts+=p.pts;else all=false});
+ if(showSol)document.getElementById(pre+'sol').innerHTML=`<details ${all?'':'open'}><summary>Correction pas à pas</summary>${ex.steps.map(x=>x.startsWith('<pre')?x:`<p>${x}</p>`).join('')}</details>`;return{pts,all}}
+
+/* ---------- Plan, préférences, agenda ---------- */
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
+const JOURS=[[1,'Lundi'],[2,'Mardi'],[3,'Mercredi'],[4,'Jeudi'],[5,'Vendredi'],[6,'Samedi'],[0,'Dimanche']];
+const MOMENTS=[['midi','À midi (12 h 15)','12:15'],['aprem','Après l\'école (16 h 30)','16:30'],['soir','Le soir (18 h)','18:00'],['heure','À une heure précise','']];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function sessionsList(){return['Niveau 1 : les règles (fiche + quiz)','Niveau 2 : calcul mental','Niveau 3 : additions et soustractions posées','Niveau 3 : multiplications','Niveau 4 : problèmes','Niveau 4 : nombres manquants + problèmes','Niveau 5 : examen blanc 45 min avec papa','Reprendre les erreurs de l\'examen blanc']}
+function slots(){const d=examDays();if(d===null||d<1)return[];const out=[];const st=new Date(today()+'T12:00');for(let k=0;k<d;k++){const x=addDays(st,k);if(S.days.includes(x.getDay()))out.push(x)}if(!out.length)for(let k=0;k<d;k++)out.push(addDays(st,k));return out}
+function planDates(){const L=sessionsList(),sl=slots();if(!sl.length)return null;const out=[];
+ if(sl.length>=L.length){const step=sl.length/L.length;for(let i=0;i<L.length;i++)out.push({day:sl[Math.floor(i*step)],items:[L[i]]})}
+ else{const per=Math.ceil(L.length/sl.length);for(let k=0;k<sl.length;k++){const it=L.slice(k*per,(k+1)*per);if(it.length)out.push({day:sl[k],items:it})}}return out}
+const dur=items=>items.reduce((t,x)=>t+(x.includes('examen blanc 45')?55:+S.mins),0);
+const hourOf=()=>S.moment==='heure'?S.hour:(MOMENTS.find(m=>m[0]===S.moment)||MOMENTS[2])[2];
+function setupForm(){const y0=new Date().getFullYear();const ed=S.examDate?S.examDate.split('-').map(Number):[null,null,null];const hrs=[];for(let h=7;h<=21;h++)for(const m of['00','15','30','45'])hrs.push(String(h).padStart(2,'0')+':'+m);
+ return `<section class="card"><h2>Avant de commencer : la date du contrôle et tes moments de révision</h2>
+ <p>Ton cours s'ouvre dès que tu as indiqué <b>la date du contrôle</b> et <b>quand tu révises</b>. Le plan se calcule tout seul. Si tu ne connais pas encore la date exacte, mets la date la plus probable : tu pourras la changer.</p>
+ <h3>1. Date du contrôle</h3><p><select id="dj" aria-label="Jour"><option value="">Jour</option>${Array.from({length:31},(_,i)=>`<option ${ed[2]===i+1?'selected':''}>${i+1}</option>`).join('')}</select>
+ <select id="dm" aria-label="Mois"><option value="">Mois</option>${MOIS.map((m,i)=>`<option value="${i+1}" ${ed[1]===i+1?'selected':''}>${m}</option>`).join('')}</select>
+ <select id="dy" aria-label="Année">${[y0,y0+1].map(y=>`<option ${ed[0]===y?'selected':''}>${y}</option>`).join('')}</select></p>
+ <h3>2. Les jours où tu révises</h3><p>${JOURS.map(([n,t])=>`<label style="display:inline-block;margin:3px 10px 3px 0"><input type="checkbox" data-day="${n}" ${S.days.includes(n)?'checked':''}> ${t}</label>`).join('')}</p>
+ <h3>3. Le moment</h3><p>${MOMENTS.map(([k,t])=>`<label style="display:block;margin:3px 0"><input type="radio" name="mo" value="${k}" ${S.moment===k?'checked':''}> ${t}</label>`).join('')}
+ <span id="hwrap" ${S.moment==='heure'?'':'hidden'}>Heure : <select id="hr">${hrs.map(h=>`<option ${S.hour===h?'selected':''}>${h}</option>`).join('')}</select></span></p>
+ <h3>4. Durée d'une séance</h3><p><select id="mn">${[15,20,25,30].map(m=>`<option ${+S.mins===m?'selected':''}>${m}</option>`).join('')}</select> minutes</p>
+ <p><button class="b" id="okset">Valider et ouvrir mon cours</button></p><p id="seterr" class="res ko"></p></section>`}
+function bindSetup(){V().querySelectorAll('input[name="mo"]').forEach(r=>r.onchange=()=>{document.getElementById('hwrap').hidden=r.value!=='heure'||!r.checked});
+ document.getElementById('okset').onclick=()=>{const j=+document.getElementById('dj').value,m=+document.getElementById('dm').value,y=+document.getElementById('dy').value,err=document.getElementById('seterr');
+  if(!j||!m){err.textContent='Choisis le jour et le mois du contrôle.';return}const d=new Date(y,m-1,j,12);if(d.getMonth()!==m-1){err.textContent='Cette date n\'existe pas.';return}
+  if(iso(d)<today()){err.textContent='Cette date est déjà passée.';return}const days=[...V().querySelectorAll('[data-day]')].filter(c=>c.checked).map(c=>+c.dataset.day);if(!days.length){err.textContent='Coche au moins un jour.';return}
+  const mo=(V().querySelector('input[name="mo"]:checked')||{}).value||'soir';S.examDate=iso(d);S.days=days;S.moment=mo;S.hour=mo==='heure'?document.getElementById('hr').value:hourOf();S.mins=+document.getElementById('mn').value;S.setupDone=true;S.sent=false;save();render()}}
+function mailBody(plan){const h=hourOf();return `Salut papa,\n\nVoici mes dates de révision pour le contrôle « ${COURSE.title} ». Tu peux les mettre dans l'agenda avec les rappels ?\n\nREVISION-8P\ncours: ${COURSE.slug}\nexamen: ${S.examDate}\njours: ${S.days.map(n=>JOURS.find(x=>x[0]===n)[1]).join(', ')}\nheure: ${h}\nduree: ${S.mins}\nseances:\n`+plan.map(p=>`${iso(p.day)} ${h} ${dur(p.items)}min | ${p.items.join(' / ')}`).join('\n')+`\nFIN`}
+function home(){if(!S.setupDone){V().innerHTML=setupForm()+methodHtml();bindSetup();return}
+ const r=lv(),done=Object.values(r).filter(Boolean).length,ed=examDays(),plan=planDates(),h=hourOf();const [y,m,d]=S.examDate.split('-').map(Number);let planHtml;
+ if(ed<0)planHtml=`<p class="note">La date du contrôle est passée. Touche « Changer » pour mettre la prochaine.</p>`;
+ else if(ed<=1)planHtml=`<p class="note">Contrôle ${ed===0?'aujourd\'hui':'demain'} : tous les niveaux sont ouverts. Priorités : relire les 4 règles (niveau 1), une série de calcul mental (niveau 2), puis l'examen blanc (niveau 5).</p>`;
+ else planHtml=`<table class="plan"><tr><th>Quand (${h})</th><th>Séance</th></tr>${plan.map(p=>`<tr><td>${fmt(p.day)}<br><span class="small mut">${dur(p.items)} min</span></td><td>${p.items.map(esc).join('<br>')}</td></tr>`).join('')}</table>
+  <h3>Les rappels</h3><p><button class="b" id="snd">${S.sent?'Renvoyer':'Envoyer'} mes dates à papa</button> <span class="small">Papa met les séances dans l'agenda : tu reçois une invitation par e-mail avec un rappel avant chaque séance.</span></p>
+  <p><button class="b sec" id="ics">Ou les ajouter moi-même dans mon calendrier</button> <span class="small">L'un ou l'autre, pas les deux.</span></p>`;
+ V().innerHTML=`<section class="card"><h2>Nombres décimaux : ta révision</h2><p>Ce cours suit exactement ton évaluation : <b>calcul mental</b>, <b>additions et soustractions posées</b>, <b>multiplications</b>, <b>problèmes</b> et <b>nombre manquant</b>. 45 minutes, <b>sans calculatrice</b>. Prends une feuille et un crayon pour poser tes calculs.</p>
+ <p><b>Ton contrôle : ${d} ${MOIS[m-1]} ${y}</b>${ed>=0?` (dans ${ed} jour${ed>1?'s':''})`:''}. <button class="b sec" id="chg" style="padding:3px 10px">Changer la date ou les horaires</button></p>
+ <div class="bar"><i style="width:${done*20}%"></i></div><p class="small">${done} niveau(x) validé(s) sur 5. <b>Quand tu réussis les niveaux 4 et 5, tu es prêt.</b></p>
+ ${r[5]?'<p class="res ok"><b>Niveau 5 validé : tu es prêt ! La veille, juste 10 minutes de calcul mental pour garder la forme.</b></p>':''}</section>
+ <section class="card"><h2>Ton plan</h2>${planHtml}</section>${methodHtml()}
+ <section class="card noprint"><h2>Mon bilan</h2><p class="small">Envoie ton bilan à papa de temps en temps : il voit où tu en es.</p><button class="b sec" id="bil">Envoyer mon bilan à papa</button></section>`;
+ document.getElementById('chg').onclick=()=>{S.setupDone=false;save();render()};
+ const sb=document.getElementById('snd');if(sb)sb.onclick=()=>{S.sent=true;save();location.href=`mailto:${COURSE.contact}?subject=${encodeURIComponent('Mes dates de révision : '+COURSE.title+' (REVISION-8P)')}&body=${encodeURIComponent(mailBody(plan))}`;setTimeout(render,500)};
+ const ib=document.getElementById('ics');if(ib)ib.onclick=()=>downloadIcs(plan);
+ document.getElementById('bil').onclick=()=>{location.href=`mailto:${COURSE.contact}?subject=${encodeURIComponent('Mon bilan : '+COURSE.title+' (BILAN-8P)')}&body=${encodeURIComponent(bilan())}`}}
+function methodHtml(){return `<section class="card"><h2>La méthode</h2><ul>
+ <li><b>D'abord tout seul, puis on corrige.</b> C'est l'effort de chercher qui fait retenir.</li>
+ <li><b>Courtes séances, souvent.</b> 20 minutes par jour valent mieux que 2 heures la veille.</li>
+ <li><b>Pose tes calculs sur une feuille</b>, comme au contrôle, puis écris seulement le résultat dans la case.</li>
+ <li><b>Une erreur, c'est une info.</b> Regarde la correction pas à pas : où est la différence avec ton calcul ?</li></ul></section>`}
+function bilan(){const r=lv();const best=a=>a.length?Math.max(...a.map(x=>x.s))+'/'+a[0].t:'pas encore';
+ return `BILAN-8P\nCours : ${COURSE.title} (${COURSE.slug})\nDate : ${today()}\nContrôle : ${S.examDate||'pas indiqué'}\nNiveaux validés : ${[1,2,3,4,5].filter(n=>r[n]).join(', ')||'aucun'}\n`+
+ `Quiz des règles : ${best(S.q1)}\nCalcul mental (meilleure série) : ${S.ment.length?(10-Math.min(...S.ment.map(x=>x.err)))+'/10':'pas encore'}\n`+
+ `Calculs posés justes : additions ${okN(S.calc.add)}/${S.calc.add.length}, soustractions ${okN(S.calc.sub)}/${S.calc.sub.length}, multiplications ${okN(S.calc.mul)}/${S.calc.mul.length}\n`+
+ `Problèmes justes : ${okN(S.prob)}/${S.prob.length} ; nombres manquants : ${okN(S.miss)}/${S.miss.length}\nExamen blanc : ${best(S.exam)}\nFIN`}
+function downloadIcs(plan){const [hh,mm]=hourOf().split(':').map(Number);const p=n=>String(n).padStart(2,'0');const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const ev=plan.map((x,i)=>{const d=x.day;const st=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(hh)}${p(mm)}00`;const e=new Date(d);e.setHours(hh,mm+dur(x.items),0);const en=`${e.getFullYear()}${p(e.getMonth()+1)}${p(e.getDate())}T${p(e.getHours())}${p(e.getMinutes())}00`;
+  return['BEGIN:VEVENT',`UID:${COURSE.slug}-${i}-${st}@revision`,`DTSTAMP:${stamp}`,`DTSTART:${st}`,`DTEND:${en}`,`SUMMARY:Révision ${COURSE.short} (${dur(x.items)} min)`,`DESCRIPTION:${x.items.join(' / ').replace(/[,;]/g,' ')} - ${COURSE.url}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Révision dans 15 minutes','TRIGGER:-PT15M','END:VALARM','END:VEVENT'].join('\r\n')}).join('\r\n');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//revision//decimaux//FR','CALSCALE:GREGORIAN',ev,'END:VCALENDAR'].join('\r\n');
+ const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='revisions-'+COURSE.slug+'.ics';document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- Cartes flash (boîtes espacées) ---------- */
+const BOX_DAYS=[0,1,2,4,8,16];
+function deck(){const D=[];FICHE.forEach((b,i)=>D.push({id:'f'+i,f:b.h.replace(/^Règle \d : /,'Que dit la règle : ')+' ?',b:b.pts.join(' ')}));Q1.forEach((q,i)=>D.push({id:'q'+i,f:q[0],b:q[1][0]+' — '+q[2]}));return D}
+function isDue(id){const c=S.cards[id];return !c||c.due<=today()}
+let cQueue=null,cIdx=0,cFlip=false,cStats={ok:0,ko:0};
+function cards(){const all=deck();if(!cQueue){const due=shuffle(all.filter(x=>isDue(x.id)));cQueue=(due.length?due:shuffle(all)).slice(0,12);cIdx=0;cFlip=false;cStats={ok:0,ko:0}}
+ const card=cQueue[cIdx];
+ V().innerHTML=`<section class="card"><h2>Cartes flash</h2><p class="small">Lis la question, réponds dans ta tête, puis touche la carte pour la retourner. Une carte sue revient plus tard, une carte ratée revient demain.</p>
+ ${card?`<div id="fc" style="min-height:170px;border:2px solid ${cFlip?'var(--ok)':'var(--acc)'};border-radius:14px;padding:22px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;background:${cFlip?'#f3faf6':'#fff'};font-size:1.08rem">
+  <div class="small mut">carte ${cIdx+1}/${cQueue.length} · ${cFlip?'réponse':'question'}</div><div style="margin-top:8px"><b>${esc(cFlip?card.b:card.f)}</b></div>${cFlip?'':'<div class="small mut" style="margin-top:12px">Touche pour retourner</div>'}</div>
+  ${cFlip?`<p><button class="b" id="cok">Je savais</button><button class="b sec" id="cko">Pas encore</button></p>`:''}`
+ :`<p class="res ok"><b>Paquet terminé : ${cStats.ok} sues, ${cStats.ko} à revoir.</b></p><button class="b" id="cnew">Nouveau paquet</button>`}</section>`;
+ const fc=document.getElementById('fc');if(fc&&!cFlip)fc.onclick=()=>{cFlip=true;cards()};
+ const rate=ok=>{const c=S.cards[card.id]||{box:0};c.box=ok?Math.min(c.box+1,5):1;c.due=iso(addDays(new Date(today()+'T12:00'),ok?BOX_DAYS[c.box]:1));S.cards[card.id]=c;save();ok?cStats.ok++:cStats.ko++;cIdx++;cFlip=false;renderNav();cards()};
+ const a=document.getElementById('cok');if(a)a.onclick=()=>rate(true);const k=document.getElementById('cko');if(k)k.onclick=()=>rate(false);const n=document.getElementById('cnew');if(n)n.onclick=()=>{cQueue=null;cards()}}
+
+/* ---------- Niveau 1 ---------- */
+function lvl1(){V().innerHTML=`<section class="card"><h2>Niveau 1 : Les règles</h2><p>Lis la fiche (5 minutes), puis fais le quiz sans regarder. Validation : 10 bonnes réponses sur 12.</p>
+ <h3>La fiche</h3>${FICHE.map(b=>`<details open><summary>${esc(b.h)}</summary><ul>${b.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
+ <h3>Le quiz</h3><p class="small mut">Ferme la fiche avant de répondre.</p><div id="qz"></div></section>`;
+ document.getElementById('qz').appendChild(quizBlock(Q1,'q1',(s,t)=>pct(s,t)?'Niveau 1 validé !':'Relis la fiche, fais une pause, puis recommence.',(s,t)=>{S.q1.push({d:today(),ts:Date.now(),s,t});save()}))}
+
+/* ---------- Niveau 2 : calcul mental ---------- */
+function lvl2(){const items=shuffle(MENTAL.map(g=>g()));
+ V().innerHTML=`<section class="card"><h2>Niveau 2 : Calcul mental</h2><p>10 calculs, de tête, sans poser. Écris directement le résultat. Validation : au plus 1 erreur. Les calculs changent à chaque série.</p>
+ <ol class="ans">${items.map((it,i)=>`<li><span class="k">${i+1}</span><div class="body"><b>${esc(it.q)} =</b> ${inp('m'+i)}<div class="res" id="mr${i}"></div></div></li>`).join('')}</ol>
+ <button class="b" id="chk">Corriger</button><p id="sc"></p></section>`;
+ document.getElementById('chk').onclick=()=>{let err=0;items.forEach((it,i)=>{const ok=same(document.getElementById('m'+i).value,it.a);const r=document.getElementById('mr'+i);r.className='res '+(ok?'ok':'ko');r.innerHTML=ok?'Juste':`Réponse : <b>${F(it.a)}</b>. ${esc(it.tip)}`;if(!ok)err++});
+  S.ment.push({ts:Date.now(),err});save();renderNav();document.getElementById('chk').disabled=true;
+  document.getElementById('sc').innerHTML=`<b>${10-err}/10.</b> ${err<=1?'Niveau 2 validé !':'Lis les astuces, puis fais une nouvelle série.'} <button class="b sec" onclick="render()">Nouvelle série</button>`}}
+
+/* ---------- Niveau 3 : calculs posés ---------- */
+let c3='add',ex3=null;
+function lvl3(){ex3=ex3&&ex3.k===c3?ex3:{k:c3,...genCalc(c3)};const T={add:'Additions',sub:'Soustractions',mul:'Multiplications'};
+ V().innerHTML=`<section class="card"><h2>Niveau 3 : Calculs posés</h2><p>Pose le calcul sur ta feuille (virgules alignées !), puis écris le résultat. Les nombres changent à chaque exercice : tu apprends la méthode, pas la réponse. Validation : 2 fois juste pour chaque type.</p>
+ <div class="tabs">${Object.entries(T).map(([k,t])=>`<button data-c="${k}" class="${k===c3?'on':''}">${t} <span class="pill ${okN(S.calc[k])>=2?'ok':''}">${Math.min(okN(S.calc[k]),2)}/2</span></button>`).join('')}</div>
+ <h3>Exercice</h3>${exHtml(ex3,'c')}<button class="b" id="chk">Corriger</button><p id="nxw"></p></section>`;
+ V().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c3=b.dataset.c;ex3=null;render()});
+ document.getElementById('chk').onclick=()=>{const r=checkEx(ex3,'c');S.calc[c3].push({ts:Date.now(),ok:r.all});save();renderNav();document.getElementById('chk').disabled=true;
+  document.getElementById('nxw').innerHTML=`${r.all?'<b>Bravo.</b> ':''}<button class="b" id="nx">Exercice suivant</button>`;document.getElementById('nx').onclick=()=>{ex3=null;render()}}}
+
+/* ---------- Niveau 4 : problèmes + nombre manquant ---------- */
+let t4='prob',ex4=null;
+function lvl4(){ex4=ex4&&ex4.k===t4?ex4:{k:t4,...(t4==='prob'?genProb():genMiss())};
+ V().innerHTML=`<section class="card"><h2>Niveau 4 : Problèmes et nombre manquant</h2><p>Problèmes : lis tout, écris le calcul sur ta feuille, puis une phrase-réponse avec l'unité. Nombre manquant : utilise l'opération inverse. Validation : 3 problèmes justes (toutes les questions) et 3 nombres manquants justes.</p>
+ <div class="tabs"><button data-t="prob" class="${t4==='prob'?'on':''}">Problèmes <span class="pill ${okN(S.prob)>=3?'ok':''}">${Math.min(okN(S.prob),3)}/3</span></button><button data-t="miss" class="${t4==='miss'?'on':''}">Nombre manquant <span class="pill ${okN(S.miss)>=3?'ok':''}">${Math.min(okN(S.miss),3)}/3</span></button></div>
+ <h3>Exercice</h3>${exHtml(ex4,'p')}<button class="b" id="chk">Corriger</button><p id="nxw"></p></section>`;
+ V().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{t4=b.dataset.t;ex4=null;render()});
+ document.getElementById('chk').onclick=()=>{const r=checkEx(ex4,'p');(t4==='prob'?S.prob:S.miss).push({ts:Date.now(),ok:r.all});save();renderNav();document.getElementById('chk').disabled=true;
+  document.getElementById('nxw').innerHTML=`${r.all?'<b>Bravo.</b> ':''}<button class="b" id="nx">Exercice suivant</button>`;document.getElementById('nx').onclick=()=>{ex4=null;render()}}}
+
+/* ---------- Niveau 5 : examen blanc sur le modèle du contrôle (56 points) ---------- */
+function buildExam(){const sec=[];
+ sec.push({t:'A. Calcul mental (10 points)',hint:'Écris directement le résultat.',ex:shuffle(MENTAL.map(g=>g())).map(m=>({q:m.q+' =',parts:[{label:'Résultat',a:m.a,pts:1}],steps:[`Réponse : <b>${F(m.a)}</b>. ${esc(m.tip)}`]}))});
+ sec.push({t:'B. Additions en colonnes (8 points, 2 par calcul)',hint:'Pose et calcule.',ex:[0,1,2,3].map(i=>genCalc('add',i))});
+ sec.push({t:'C. Soustractions en colonnes (8 points, 2 par calcul)',hint:'Attention aux zéros à ajouter.',ex:[0,1,2,3].map(i=>genCalc('sub',i))});
+ sec.push({t:'D. Multiplications (12 points, 2 par calcul)',hint:'N\'oublie pas de placer la virgule.',ex:[0,1,2,3,4,5].map(i=>genCalc('mul',i))});
+ sec.push({t:'E. Problèmes (15 points)',hint:'Écris le calcul sur ta feuille et la réponse par une phrase.',ex:[0,1,2,3,4].map(i=>genProb(i))});
+ sec.push({t:'F. Défi : trouve le nombre manquant (3 points)',hint:'Opération inverse.',ex:[0,1,2].map(i=>genMiss(i))});return sec}
+function lvl5(){V().innerHTML=`<section class="card"><h2>Niveau 5 : Prêt pour le contrôle</h2><p>Examen blanc construit comme ton évaluation : 6 parties, <b>56 points, 45 minutes, sans calculatrice</b>. Fais-le à table, avec une feuille, si possible avec papa à côté. Validation : <b>${EXAM_PASS}/56</b>.</p><p>Si tu le réussis, tu es prêt. Sinon, regarde les corrections et repasse-le un autre jour : les nombres changent.</p><button class="b" id="go">Commencer (45 min)</button><div id="ex"></div></section>`;
+ document.getElementById('go').onclick=()=>{const secs=buildExam();const ex=document.getElementById('ex');document.getElementById('go').remove();let left=2700,n=0;
+  ex.innerHTML=`<p class="sticky">Temps restant : <span class="timer" id="tm">45:00</span></p>`+secs.map((s,si)=>`<h3>${s.t}</h3><p class="small mut">${s.hint}</p>`+s.ex.map((e,ei)=>`<div class="q"><b>${++n}.</b> ${exHtml(e,`x${si}_${ei}_`)}</div>`).join('')).join('')+`<button class="b" id="fin">Terminer et corriger</button><p id="tot"></p>`;
+  timerId=setInterval(()=>{left--;const t=document.getElementById('tm');if(t)t.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(left<=0){clearInterval(timerId);document.getElementById('fin').click()}},1000);
+  document.getElementById('fin').onclick=()=>{clearInterval(timerId);let s=0;const per=secs.map((sec,si)=>{let p=0,max=0;sec.ex.forEach((e,ei)=>{p+=checkEx(e,`x${si}_${ei}_`).pts;max+=e.parts.reduce((a,b)=>a+b.pts,0)});s+=p;return sec.t.split(' (')[0]+' : '+p+'/'+max});
+   S.exam.push({d:today(),ts:Date.now(),s,t:56});save();renderNav();document.getElementById('fin').disabled=true;
+   document.getElementById('tot').innerHTML=`<b>Total : ${s}/56</b><br><span class="small">${per.join(' · ')}</span><br>${s>=EXAM_PASS?'<span class="res ok"><b>Examen blanc réussi : tu es prêt pour le contrôle !</b></span>':'Regarde les corrections de chaque partie, refais un peu la partie la plus faible, puis repasse l\'examen un autre jour.'}`;
+   document.getElementById('tot').scrollIntoView({behavior:'smooth'})}}}
+
+/* ---------- Pied de page ---------- */
+document.getElementById('exp').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));prompt('Copie ce code et garde-le :',code)};
+document.getElementById('imp').onclick=()=>{const c=prompt('Colle ton code de progression :');if(!c)return;try{S=JSON.parse(decodeURIComponent(escape(atob(c.trim()))))||{};initS();save();render()}catch(e){alert('Code illisible.')}};
+document.getElementById('prev').onclick=()=>{S.preview=!S.preview;save();render()};
+document.getElementById('prt').onclick=()=>{V().innerHTML=`<section class="card printpage"><h2>Les règles des nombres décimaux</h2>${FICHE.map(b=>`<h3>${esc(b.h)}</h3><ul>${b.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</section>`;setTimeout(()=>window.print(),300)};
+render();
+
+</script>
+</body>
+</html>
