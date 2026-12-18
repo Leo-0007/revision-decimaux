@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -404,7 +405,7 @@ function lvl3mem(){
  <ol class="ans">${items.map((v,i)=>`<li><span class="k">${i+1}</span><div class="body">${esc(v.d)}<input data-i="${i}" autocomplete="off" autocapitalize="off"><div class="res"></div></div></li>`).join('')}</ol>
  <button class="b" id="chk">Corriger</button><p id="sc"></p></section>`;
  bindTabs(id=>{tSel=id;render()});
- document.getElementById('chk').onclick=()=>{let s=0;V().querySelectorAll('input[data-i]').forEach(inp=>{const v=items[+inp.dataset.i],ok=wordOk(inp.value,v.t),res=inp.nextElementSibling;res.className='res '+(ok?'ok':'ko');res.textContent=ok?'Juste':'Réponse : '+v.t;if(ok)s++});
+ document.getElementById('chk').onclick=()=>{let s=0;V().querySelectorAll('input[data-i]').forEach(inp=>{const v=items[+inp.dataset.i],ok=[v.t,...(v.alt||[])].some(t=>wordOk(inp.value,t)),res=inp.nextElementSibling;res.className='res '+(ok?'ok':'ko');res.textContent=ok?'Juste':'Réponse : '+v.t;if(ok)s++});
   (S.mem[T.id]=S.mem[T.id]||[]).push({ts:Date.now(),s,t:items.length});save();renderNav();document.getElementById('chk').disabled=true;
   document.getElementById('sc').innerHTML=`<b>${s}/${items.length}.</b> ${pct(s,items.length)?(express()?'Thème validé.':'Réussi. Refais-le plus tard pour le deuxième passage.'):'Relis les réponses, puis recommence plus tard.'} <button class="b sec" onclick="render()">Recommencer</button>`};
 }
