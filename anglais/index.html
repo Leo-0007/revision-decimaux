@@ -120,8 +120,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 /* ---------- Correction souple (mots de mémoire) ---------- */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[()'’\-.,;:]/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-const strictN=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\s*\((pronom|déterminant|complément)\)/g,'').replace(/[.!?;,]+$/,'').replace(/\s+/g,' ').trim();
-function wordOk(input,target){if(COURSE.strict)return !!strictN(input)&&strictN(input)===strictN(target);const x=norm(input),c=norm(target);if(!x)return false;if(x===c)return true;const tol=c.length>=10?2:c.length>=6?1:0;return lev(c,x)<=tol}
+const strictN=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[’`ʼ‘´]/g,"'").replace(/\s*\((pronom|déterminant|complément)\)/g,'').replace(/^[\s"«»]+|[\s"«».!?;,…]+$/g,'').replace(/'\s+/g,"'").replace(/\s+/g,' ').trim();
+const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
+const LEAD={fr:/^(j'|je |tu |il |elle |on |nous |vous |ils |elles )/,en:/^(the |to |a |an )/,de:/^(der |die |das )/};
+/* Résultat détaillé : ok (compté juste), note (message d'aide). */
+function checkWord(input,v){const targets=[v.t,...(v.alt||[])];const lg=(COURSE.lang||'fr').slice(0,2);
+ if(!COURSE.strict){return{ok:targets.some(t=>wordOk(input,t)),note:''}}
+ const a=strictN(input);if(!a)return{ok:false,note:''};
+ for(const t of targets){const b=strictN(t);if(a===b)return{ok:true,note:''}}
+ const re=LEAD[lg];
+ for(const t of targets){const b=strictN(t);
+  if(re&&!re.test(a)&&re.test(b)&&a===b.replace(re,'')){
+   return{ok:true,note:lg==='fr'?'Juste. Écris aussi le pronom au contrôle : '+v.t+'.':lg==='de'?'Juste. Apprends-le avec son article : '+v.t+'.':'Juste.'}}
+  if(re&&re.test(a)&&re.test(b)&&a.replace(re,'')===b.replace(re,''))return{ok:false,note:lg==='de'?'Le mot est juste, mais pas l\'article.':lg==='fr'?'Le verbe est juste, mais pas le pronom.':''}}
+ for(const t of targets){const b=strictN(t);const a2=re?a.replace(re,''):a,b2=re?b.replace(re,''):b;
+  if(noAcc(a)===noAcc(b)||noAcc(a2)===noAcc(b2))return{ok:false,note:lg==='de'?'Presque : regarde les ä, ö, ü.':'Presque : regarde les accents (é, è, ê, â, î, ç).'}}
+ return{ok:false,note:''}}
+function wordOk(input,target){if(COURSE.strict)return checkWord(input,{t:target}).ok;const x=norm(input),c=norm(target);if(!x)return false;if(x===c)return true;const tol=c.length>=10?2:c.length>=6?1:0;return lev(c,x)<=tol}
 
 /* ---------- Dates et espacement ---------- */
 function examDays(){if(!S.examDate)return null;const a=new Date(today()+'T12:00'),b=new Date(S.examDate+'T12:00');return Math.round((b-a)/864e5)}
@@ -405,7 +420,7 @@ function lvl3mem(){
  <ol class="ans">${items.map((v,i)=>`<li><span class="k">${i+1}</span><div class="body">${esc(v.d)}<input data-i="${i}" autocomplete="off" autocapitalize="off"><div class="res"></div></div></li>`).join('')}</ol>
  <button class="b" id="chk">Corriger</button><p id="sc"></p></section>`;
  bindTabs(id=>{tSel=id;render()});
- document.getElementById('chk').onclick=()=>{let s=0;V().querySelectorAll('input[data-i]').forEach(inp=>{const v=items[+inp.dataset.i],ok=[v.t,...(v.alt||[])].some(t=>wordOk(inp.value,t)),res=inp.nextElementSibling;res.className='res '+(ok?'ok':'ko');res.textContent=ok?'Juste':'Réponse : '+v.t;if(ok)s++});
+ document.getElementById('chk').onclick=()=>{let s=0;V().querySelectorAll('input[data-i]').forEach(inp=>{const v=items[+inp.dataset.i],r=checkWord(inp.value,v),ok=r.ok,res=inp.nextElementSibling;res.className='res '+(ok?'ok':'ko');res.textContent=ok?(r.note||'Juste'):((r.note?r.note+' ':'')+'Réponse : '+v.t);if(ok)s++});
   (S.mem[T.id]=S.mem[T.id]||[]).push({ts:Date.now(),s,t:items.length});save();renderNav();document.getElementById('chk').disabled=true;
   document.getElementById('sc').innerHTML=`<b>${s}/${items.length}.</b> ${pct(s,items.length)?(express()?'Thème validé.':'Réussi. Refais-le plus tard pour le deuxième passage.'):'Relis les réponses, puis recommence plus tard.'} <button class="b sec" onclick="render()">Recommencer</button>`};
 }
